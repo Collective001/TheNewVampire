@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The New Vampire: Blood Runs Through You</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08060d;
+      --panel: #15101f;
+      --panel-2: #21172f;
+      --panel-3: #321f49;
+      --text: #fbf4ff;
+      --muted: #c8b7d9;
+      --purple: #bd84ff;
+      --purple-2: #8f5be8;
+      --red: #ff746f;
+      --gold: #f0c46b;
+      --green: #93e0af;
+      --border: #674584;
+      --shadow: rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(189, 132, 255, 0.18), transparent 24rem),
+        radial-gradient(circle at 88% 8%, rgba(255, 116, 111, 0.12), transparent 22rem),
+        linear-gradient(145deg, #08060d 0%, #171021 55%, #050408 100%);
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.45;
+    }
+
+    main {
+      width: min(980px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 10px;
+      padding: 12px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 6px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.38rem, 5.8vw, 2.5rem);
+      line-height: 1.04;
+      letter-spacing: 0;
+    }
+
+    .tagline {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size: 0.84rem;
+    }
+
+    .pill {
+      min-width: 96px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: rgba(21, 16, 31, 0.92);
+      border-radius: 8px;
+      color: var(--purple);
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stat {
+      border: 1px solid var(--border);
+      background: rgba(21, 16, 31, 0.94);
+      border-radius: 8px;
+      padding: 8px;
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size: 0.78rem;
+      min-height: 50px;
+    }
+
+    .stat strong {
+      display: block;
+      color: var(--gold);
+      font-size: 1rem;
+    }
+
+    #story {
+      overflow-y: auto;
+      min-height: 42vh;
+      max-height: calc(100vh - 330px);
+      border: 1px solid var(--border);
+      background: rgba(21, 16, 31, 0.94);
+      border-radius: 8px;
+      padding: 15px;
+      box-shadow: 0 16px 40px var(--shadow);
+    }
+
+    .entry {
+      margin: 0 0 14px;
+      white-space: pre-wrap;
+    }
+
+    .choice-line {
+      color: var(--purple);
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size: 0.92rem;
+    }
+
+    .good { color: var(--green); }
+    .bad { color: var(--red); }
+    .gold { color: var(--gold); font-weight: 700; }
+    .muted { color: var(--muted); }
+
+    .controls { display: grid; gap: 10px; }
+
+    #choices { display: grid; gap: 8px; }
+    #choices.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    button {
+      min-height: 46px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font: inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    button:active:not(:disabled) { transform: translateY(1px); }
+
+    .primary {
+      background: linear-gradient(135deg, #4a286d, #693b92);
+      border-color: var(--purple);
+    }
+
+    .danger {
+      background: #432024;
+      border-color: var(--red);
+    }
+
+    .utility-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .utility-row button {
+      text-align: center;
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size: 0.9rem;
+    }
+
+    footer {
+      color: var(--muted);
+      font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+      font-size: 0.78rem;
+      text-align: center;
+      padding-bottom: 2px;
+    }
+
+    @media (max-width: 640px) {
+      main { padding: 10px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      #choices.grid { grid-template-columns: 1fr; }
+      #story { max-height: calc(100vh - 405px); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>The New Vampire</h1>
+        <p class="tagline">Blood Runs Through You</p>
+      </div>
+      <div class="pill" id="locationPill">Crypt</div>
+    </header>
+
+    <section class="stats">
+      <div class="stat">Hunger<strong id="hunger">0</strong></div>
+      <div class="stat">Urgency<strong id="urgency">0</strong></div>
+      <div class="stat">Masquerade<strong id="masquerade">0</strong></div>
+      <div class="stat">Handoff<strong id="handoff">0/4</strong></div>
+    </section>
+
+    <section id="story" aria-live="polite"></section>
+
+    <section class="controls">
+      <div id="choices"></div>
+      <div class="utility-row">
+        <button type="button" id="statusButton">Status</button>
+        <button type="button" id="skillsButton">Skills</button>
+        <button type="button" id="resetButton">Reset</button>
+      </div>
+    </section>
+
+    <footer>Survive the night. Master your hunger. Protect the masquerade. Find a bathroom.</footer>
+  </main>
+
+  <script>
+    const difficultySettings = {
+      easy: { name: "Easy", garlic: 0, wolves: 0, outhouse: 2, timer: 2 },
+      normal: { name: "Normal", garlic: 1, wolves: 1, outhouse: 1, timer: 0 },
+      hard: { name: "Hard", garlic: 2, wolves: 2, outhouse: 0, timer: -1 }
+    };
+
+    const locations = {
+      crypt: {
+        name: "Dave's Crypt",
+        wealth: 0,
+        people: false,
+        outhouse: true,
+        reading: ["Coffin Assembly Manual, Vol. 1", "So You Fell on a Fang", "Dracula's Note, Mostly Disappointed"],
+        text: "Dave's crypt is a cave with a couch in it.\n\nThe couch is damp, the ceiling drips, and a note says:\n\n\"Come to castle when you wake up.\n-- Drac\""
+      },
+      castle: {
+        name: "Dracula's Castle",
+        wealth: 4,
+        people: false,
+        outhouse: true,
+        reading: ["The Vampire Safety Handbook", "Fang Etiquette Quarterly", "No, You Cannot Microwave Blood: A Memo"],
+        text: "Dracula's Castle rises over the valley with ancient dignity and suspiciously excellent plumbing.\n\nDracula conducts safety meetings here with the expression of a man whose cousin fell on a fang."
+      },
+      starter: {
+        name: "Starter Town",
+        wealth: 1,
+        people: true,
+        outhouse: true,
+        reading: ["Town Notices", "Lost Goat Flyers", "Local Almanac"],
+        targets: ["baker", "guard", "crowd"],
+        text: "Starter Town is where new vampires learn the basics: do not hiss at bread, do not bite in public, and do not ask the mayor where the emergency outhouse is unless you want follow-up questions."
+      },
+      woods: {
+        name: "Travelling Woods",
+        wealth: 0,
+        people: false,
+        outhouse: false,
+        wolves: true,
+        reading: ["A Tree With Opinions", "Wolf Scratches That Might Be Poetry"],
+        text: "The Travelling Woods are not haunted. They are worse: poorly signed.\n\nOld vampire directions point everywhere with absolute confidence and no cartographic integrity."
+      },
+      poor: {
+        name: "Brindle",
+        path: "Straight Left",
+        wealth: 1,
+        people: true,
+        outhouse: true,
+        reading: ["Pigs Weekly", "Beet Farming Journal", "Fence Repair Digest"],
+        targets: ["farmer", "pig_keeper", "crowd"],
+        text: "Brindle is a farming town where dinner is usually beets, potatoes, and the grim satisfaction of surviving another fence."
+      },
+      poorer: {
+        name: "Hollowmere",
+        path: "Straight Right",
+        wealth: 0,
+        people: true,
+        outhouse: true,
+        reading: ["Debt Notices", "Tavern Menu With Three Crossed-Out Items", "Meat? A Local Investigation"],
+        targets: ["gambler", "tavern_crowd", "goat"],
+        text: "Hollowmere is poorer, louder, and built around a tavern whose stew changes color depending on who is asking."
+      },
+      wealthy: {
+        name: "Vesper Crossing",
+        path: "Straight Straight Left",
+        wealth: 3,
+        people: true,
+        outhouse: true,
+        reading: ["The Evening Ledger", "Polite Society Monthly", "Tax Reform for People With Carriages"],
+        targets: ["valet", "politician", "dinner_party"],
+        text: "Vesper Crossing smells like cream sauces, carriage varnish, and people saying 'tradition' while hiding invoices."
+      },
+      verywealthy: {
+        name: "Blackwater Heights",
+        path: "Straight Straight Right",
+        wealth: 4,
+        people: true,
+        outhouse: false,
+        reading: ["The Royal Gazette", "Bloodline & Property", "Why Nobles Deserve More Windows"],
+        targets: ["balcony_guest", "hunter_decoy", "ballroom"],
+        text: "Blackwater Heights is very wealthy. Its streets are clean, its windows are tall, and its public bathrooms are decorative lies."
+      },
+      kingdom: {
+        name: "The Kingdom",
+        path: "Straight Straight Straight Straight",
+        wealth: 5,
+        people: true,
+        outhouse: false,
+        reading: ["The Official History, Revised Edition", "Ministry of Public Calm Bulletin", "Why Everything Is Fine"],
+        targets: [],
+        text: "The Kingdom is where vampire politics wears velvet and calls itself civilization.\n\nThe Council chamber waits. So does Count Malovar."
+      }
+    };
+
+    const targetData = {
+      baker: { name: "Lonely Baker", public: false, diet: "bland", hunger: 35, clue: "The baker smells like bread, potatoes, and wholesome disappointment." },
+      guard: { name: "Sleepy Guard", public: false, diet: "garlic_light", hunger: 30, clue: "The guard has been eating onion rolls. There may be consequences, but not historic ones." },
+      crowd: { name: "Village Crowd", public: true, diet: "mixed", hunger: 0, clue: "There are far too many witnesses. Dave's nose is already in danger." },
+      farmer: { name: "Beet Farmer", public: false, diet: "bland", hunger: 32, clue: "The farmer's blood is basically beet-adjacent. Stable. Humbling." },
+      pig_keeper: { name: "Pig Keeper", public: false, diet: "pig_stable", hunger: 30, clue: "The pig keeper has eaten porridge and knows things about livestock regularity." },
+      gambler: { name: "Tavern Gambler", public: false, diet: "tavern_chaos", hunger: 45, clue: "The gambler has consumed ale, peppered eel, and something called 'festival confidence.'" },
+      tavern_crowd: { name: "Tavern Crowd", public: true, diet: "mixed", hunger: 0, clue: "The tavern is crowded. Dave may be undead, but he is not invisible." },
+      goat: { name: "Suspicious Goat", public: false, animal: true, diet: "goat_chaos", hunger: 0, clue: "The goat looks like it has eaten rope, paper, and the concept of law." },
+      valet: { name: "Overworked Valet", public: false, diet: "rich", hunger: 42, clue: "The valet smells like cream, wine, and someone else's errands." },
+      politician: { name: "Carriage Politician", public: false, diet: "propaganda_rich", hunger: 40, clue: "The politician has eaten roast duck and a speech about fiscal restraint." },
+      dinner_party: { name: "Dinner Party", public: true, diet: "rich", hunger: 0, clue: "Too public. Too many forks. Too much judgment." },
+      balcony_guest: { name: "Balcony Guest", public: false, diet: "garlic_heavy", hunger: 50, clue: "The guest says they are on a wellness cleanse. Dave smells garlic. A lot of garlic." },
+      hunter_decoy: { name: "Helpful Stranger", public: false, diet: "holy_trap", hunger: 20, clue: "The stranger is alone in a way that feels professionally suspicious." },
+      ballroom: { name: "Masquerade Ballroom", public: true, diet: "rich", hunger: 0, clue: "The ballroom contains four hundred witnesses and one harpist who looks ready to bop." }
+    };
+
+    const diets = {
+      bland: { timer: 8, urgency: 1, masquerade: 0, text: "bland porridge and root vegetables", fact: "Simple meals tend to be easier on the stomach. Dave calls this boring. His intestines call it mercy." },
+      garlic_light: { timer: 6, urgency: 2, masquerade: 1, text: "onion rolls and accidental garlic", fact: "Garlic is not magic in humans, but in vampire biology it is basically a tiny opera of regret." },
+      pig_stable: { timer: 8, urgency: 1, residue: "pig", text: "porridge, water, and practical livestock wisdom", fact: "Stable diets make stable outcomes. This is true for pigs, people, and apparently vampires named Dave." },
+      tavern_chaos: { timer: 4, urgency: 3, residue: "goat", masquerade: 1, text: "ale, fermented cabbage, and suspicious pickles", fact: "Alcohol, spice, and mystery foods can irritate the gut. Dave learns this through interpretive sprinting." },
+      goat_chaos: { timer: 3, urgency: 4, residue: "goat", text: "rope and bad decisions", fact: "Goats are not food journals. This is the first lesson." },
+      rich: { timer: 5, urgency: 2, masquerade: 0, text: "cream sauces, wine, and roasted meat", fact: "Heavy meals can slow digestion and increase gastrointestinal drama. Nobility calls it cuisine." },
+      propaganda_rich: { timer: 5, urgency: 2, evidence: "propaganda_menu", text: "duck, cream, and a speech nobody asked for", fact: "Rich diets are complicated. So are people who own carriage bells." },
+      garlic_heavy: { timer: 2, urgency: 5, masquerade: 2, evidence: "garlic_plot", text: "garlic soup disguised as wellness", fact: "A garlic-heavy meal is the vampire equivalent of pulling a fire alarm in your abdomen." },
+      holy_trap: { timer: 3, urgency: 4, masquerade: 2, evidence: "hunter_decoy", text: "communion wine, ash bread, and malicious planning", fact: "Some meals are not meals. Some meals are lawsuits with teeth." },
+      mixed: { timer: 5, urgency: 2, text: "unknown town food", fact: "Unknown diet means unknown risk. A responsible vampire gathers clues. Dave is enrolled in remedial responsibility." }
+    };
+
+    const buffs = {
+      handoff: { name: "The Unholy Handoff", desc: "Transfers digestive urgency to a valid target. Mastery 4 required for Malovar." },
+      flap: { name: "One Free Flap", desc: "One bat-form fast travel without urgency penalty." },
+      pass: { name: "Suspicious Guest Pass", desc: "One free tavern entry despite Dave's face, cape, or recent reputation." },
+      deposition: { name: "Dietary Deposition", desc: "Forces one target to reveal what they ate." },
+      immodium: { name: "Potion of Immodium", desc: "Rare anti-digestion potion. Dracula denies using it. Dracula is lying." }
+    };
+
+    const skillTrees = {
+      sneak: [
+        { id: "quiet_cape", name: "Quiet Cape", desc: "Public embarrassment raises Masquerade less often." },
+        { id: "wolf_paint", name: "Wolf War Paint", desc: "Requires wolf residue. Wolves become less hostile." },
+        { id: "professional_lurker", name: "Professional Lurker", desc: "Some public targets can be lured aside." }
+      ],
+      feed: [
+        { id: "polite_nibble", name: "Polite Nibble", desc: "Feeds restore less hunger but start gentler digestion." },
+        { id: "speed_feeder", name: "Speed Feeder", desc: "Feeding costs less time and composure." },
+        { id: "selective_sipping", name: "Selective Sipping", desc: "Reduce one bad diet trait per feed." }
+      ],
+      survive: [
+        { id: "emergency_clench", name: "Emergency Clench", desc: "Once per digestion window, delay disaster." },
+        { id: "outhouse_scholar", name: "Outhouse Scholar", desc: "Reading material restores more stability." },
+        { id: "iron_gut", name: "Iron Gut", desc: "Rich and tavern diets hit less hard. Garlic still has opinions." }
+      ]
+    };
+
+    const freshState = () => ({
+      difficulty: null,
+      location: "crypt",
+      discovered: ["crypt"],
+      phase: "intro",
+      hunger: 80,
+      urgency: 0,
+      digestion: null,
+      masquerade: 0,
+      dracula: 0,
+      time: 0,
+      buffs: { handoff: 0, flap: 1, pass: 1, deposition: 1, immodium: 1 },
+      handoffMastery: 0,
+      handoffTargets: [],
+      residues: [],
+      evidence: [],
+      skillPoints: 0,
+      skills: [],
+      bops: 0,
+      outhousesUsed: [],
+      bossUnlocked: false,
+      ended: false
+    });
+
+    let state = loadState();
+    const story = document.querySelector("#story");
+    const choices = document.querySelector("#choices");
+    const locationPill = document.querySelector("#locationPill");
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem("new-vampire-state");
+        return saved ? { ...freshState(), ...JSON.parse(saved) } : freshState();
+      } catch {
+        return freshState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem("new-vampire-state", JSON.stringify(state));
+    }
+
+    function print(text, className = "") {
+      const p = document.createElement("p");
+      p.className = `entry ${className}`.trim();
+      p.textContent = text;
+      story.appendChild(p);
+      story.scrollTop = story.scrollHeight;
+    }
+
+    function clearChoices(grid = false) {
+      choices.innerHTML = "";
+      choices.className = grid ? "grid" : "";
+    }
+
+    function action(label, handler, opts = {}) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      if (opts.primary) button.classList.add("primary");
+      if (opts.danger) button.classList.add("danger");
+      if (opts.disabled) button.disabled = true;
+      button.addEventListener("click", () => {
+        print(`> ${label}`, "choice-line");
+        handler();
+        update();
+      });
+      choices.appendChild(button);
+    }
+
+    function updateStats() {
+      document.querySelector("#hunger").textContent = state.hunger;
+      document.querySelector("#urgency").textContent = state.urgency;
+      document.querySelector("#masquerade").textContent = state.masquerade;
+      document.querySelector("#handoff").textContent = `${state.handoffMastery}/4`;
+      locationPill.textContent = locations[state.location].name;
+    }
+
+    function update() {
+      updateStats();
+      saveState();
+    }
+
+    function hasSkill(id) {
+      return state.skills.includes(id);
+    }
+
+    function difficulty() {
+      return difficultySettings[state.difficulty || "normal"];
+    }
+
+    function renderIntro() {
+      clearChoices();
+      print("You are Dave, Dracula's cousin.\n\nYou did not become a vampire through prophecy, ritual, seduction, or dark destiny.\n\nYou fell on a fang.\n\nNow blood runs through you, then very urgently tries to run through you again.");
+      print("Choose difficulty.\n\nHard increases garlic-heavy diets, wolves, and the tragic scarcity of outhouses.");
+      action("Easy: merciful plumbing", () => chooseDifficulty("easy"), { primary: true });
+      action("Normal: gothic consequences", () => chooseDifficulty("normal"));
+      action("Hard: garlic has entered the chat", () => chooseDifficulty("hard"), { danger: true });
+    }
+
+    function chooseDifficulty(level) {
+      state.difficulty = level;
+      print(`Difficulty set: ${difficultySettings[level].name}\n\nDave wakes on a couch in a cave. The couch has the damp confidence of a sponge with legal representation.\n\nA note reads:\n\n\"Come to castle when you wake up.\n-- Drac\"`);
+      showLocation();
+    }
+
+    function advanceTime(amount = 1) {
+      state.time += amount;
+      state.hunger = Math.min(100, state.hunger + amount * 2);
+      if (state.digestion) {
+        state.digestion.turns -= amount;
+        state.urgency += Math.max(0, state.digestion.urgency * amount);
+        if (state.digestion.turns <= 0 || state.urgency >= 10) {
+          accident();
+        }
+      }
+    }
+
+    function accident() {
+      const loc = locations[state.location];
+      state.masquerade += 2;
+      state.dracula += 1;
+      state.urgency = 0;
+      state.digestion = null;
+      print(`DIGESTIVE INCIDENT.\n\nDave does not die.\n\nHe does, however, become a local legend in ${loc.name} for reasons unrelated to immortality. Someone begins a song. It has too many verses.`, "bad");
+      if (hasSkill("quiet_cape") && state.masquerade > 0) {
+        state.masquerade -= 1;
+        print("Quiet Cape reduces the gossip. Not the smell. The gossip.", "good");
+      }
+    }
+
+    function showLocation() {
+      state.phase = "location";
+      clearChoices();
+      const loc = locations[state.location];
+      print(loc.text);
+      if (state.location === "castle" && !state.discovered.includes("castle_meeting")) {
+        state.discovered.push("castle_meeting");
+        print("Dracula appears at the top of the stairs.\n\n\"Dave. We need to discuss Fang Safety, Proper Reclining, and why we no longer feed during festivals.\"\n\nDracula has the exhausted elegance of a man whose family tree keeps producing incidents.");
+      }
+      locationActions();
+    }
+
+    function locationActions() {
+      clearChoices(true);
+      const loc = locations[state.location];
+      action("Look around", showLocation);
+      if (loc.people) action("Feed", showFeedTargets, { primary: state.hunger > 35 });
+      if (loc.people && state.buffs.deposition > 0) action(`${buffs.deposition.name} (${state.buffs.deposition})`, showConfessTargets);
+      if (state.location === "poorer" && state.buffs.pass > 0) action(`${buffs.pass.name} (${state.buffs.pass})`, useTavernPass);
+      if (loc.outhouse || bonusOuthouseAvailable()) action("Use outhouse", useOuthouse, { primary: state.urgency > 0 });
+      action("Read bathroom material", readMaterial);
+      if (state.buffs.immodium > 0 && state.urgency > 0) action(`${buffs.immodium.name} (${state.buffs.immodium})`, useImmodium, { primary: true });
+      if (state.buffs.handoff > 0 && state.urgency > 0) action(`${buffs.handoff.name} (${state.buffs.handoff})`, showHandoffTargets);
+      action("Travel", showTravel, { primary: true });
+      action("Investigate Malovar", investigate);
+    }
+
+    function bonusOuthouseAvailable() {
+      if (state.difficulty === "easy") return true;
+      if (state.location === "verywealthy" && state.evidence.includes("outhouse_key")) return true;
+      return false;
+    }
+
+    function showFeedTargets() {
+      const loc = locations[state.location];
+      clearChoices(true);
+      loc.targets.forEach(id => {
+        const target = targetData[id];
+        action(target.name, () => feedTarget(id), { danger: target.public });
+      });
+      action("Back", locationActions);
+    }
+
+    function feedTarget(id) {
+      const target = targetData[id];
+      if (target.public && !hasSkill("professional_lurker")) {
+        state.bops += 1;
+        state.masquerade += hasSkill("quiet_cape") ? 0 : 1;
+        print(`Dave lunges with the confidence of a creature who has read no social cues.\n\nSeveral witnesses bop him on the nose.\n\n\"No!\"\n\nDave retreats, offended but technically educated.`, "bad");
+        advanceTime(1);
+        locationActions();
+        return;
+      }
+      if (target.public && hasSkill("professional_lurker")) {
+        print("Professional Lurker activates.\n\nDave coughs politely, gestures toward a shadowy side alley, and somehow makes this less suspicious than it should be.", "good");
+      }
+
+      const diet = modifiedDiet(target.diet);
+      const meal = diets[diet];
+      let hungerGain = target.hunger || 0;
+      let timer = meal.timer + difficulty().timer;
+      let urgency = meal.urgency;
+      if (hasSkill("polite_nibble")) {
+        hungerGain = Math.max(15, hungerGain - 12);
+        urgency = Math.max(1, urgency - 1);
+      }
+      if (hasSkill("speed_feeder")) advanceTime(0); else advanceTime(1);
+      state.hunger = Math.max(0, state.hunger - hungerGain);
+      state.urgency = Math.max(0, state.urgency + 1);
+      state.digestion = { turns: Math.max(1, timer), urgency, diet, target: target.name };
+      if (meal.masquerade) state.masquerade += meal.masquerade;
+      if (meal.evidence && !state.evidence.includes(meal.evidence)) state.evidence.push(meal.evidence);
+      if (meal.residue && !state.residues.includes(meal.residue)) state.residues.push(meal.residue);
+
+      print(`Dave feeds on ${target.name}.\n\nDiet detected: ${meal.text}.\n\nHunger -${hungerGain}\nDigestive window: ${state.digestion.turns} turns\nUrgency pressure: +${urgency} per turn\n\n${meal.fact}`, meal.urgency >= 4 ? "bad" : "good");
+      learnPointMaybe();
+      locationActions();
+    }
+
+    function modifiedDiet(diet) {
+      if (hasSkill("selective_sipping")) {
+        if (diet === "garlic_heavy") return "garlic_light";
+        if (diet === "tavern_chaos") return "rich";
+        if (diet === "holy_trap") return "garlic_light";
+      }
+      if (state.difficulty === "hard" && diet === "garlic_light") return "garlic_heavy";
+      return diet;
+    }
+
+    function showConfessTargets() {
+      const loc = locations[state.location];
+      clearChoices(true);
+      loc.targets.forEach(id => {
+        const target = targetData[id];
+        action(target.name, () => useDeposition(id));
+      });
+      action("Back", locationActions);
+    }
+
+    function useDeposition(id) {
+      const target = targetData[id];
+      state.buffs.deposition -= 1;
+      print(`DIETARY DEPOSITION.\n\nDave points one dramatic finger at ${target.name}.\n\n\"Tell me what you ate.\"\n\n${target.clue}`, "gold");
+      locationActions();
+    }
+
+    function useOuthouse() {
+      const loc = locations[state.location];
+      let restore = hasSkill("outhouse_scholar") ? 7 : 5;
+      if (loc.wealth >= 4) restore -= 1;
+      if (state.difficulty === "hard" && !loc.outhouse) restore -= 2;
+      state.urgency = Math.max(0, state.urgency - restore);
+      if (state.urgency === 0) state.digestion = null;
+      print(`Dave reaches the stabilization zone.\n\nDIGESTIVE STABILITY RESTORED.\n\nA nearby sign says: \"Please leave the outhouse as you found it, unless you found it politically compromised.\"`, "good");
+      readMaterial(true);
+      locationActions();
+    }
+
+    function readMaterial(silent = false) {
+      const loc = locations[state.location];
+      const material = loc.reading[(state.time + loc.wealth) % loc.reading.length];
+      let restore = 1 + Math.max(0, 3 - loc.wealth);
+      if (hasSkill("outhouse_scholar")) restore += 2;
+      if (state.urgency > 0) state.urgency = Math.max(0, state.urgency - restore);
+      if (!silent) advanceTime(1);
+      print(`Dave reads: ${material}\n\n${readingJoke(material, loc.wealth)}\n\nDigestive stability +${restore}`, "muted");
+      if (material.includes("Safety") && state.buffs.handoff === 0) {
+        state.buffs.handoff = 1;
+        print("BUFF FOUND: The Unholy Handoff\n\nThe handbook calls it an emergency redistribution rite. Dave calls it 'making this someone else's problem.'", "gold");
+      }
+      update();
+    }
+
+    function readingJoke(material, wealth) {
+      if (material.includes("Pigs")) return "It contains a thoughtful column on digestive regularity in livestock. Dave feels seen and insulted.";
+      if (material.includes("Propaganda") || material.includes("Gazette") || material.includes("Official") || material.includes("Fine")) return "It does not help digestion much, but it does explain why every government building has a balcony and no bathroom.";
+      if (material.includes("Microwave")) return "Dracula has underlined the word 'cannot' seven times.";
+      if (wealth >= 4) return "The prose is elegant, expensive, and somehow constipated.";
+      return "The writing is practical. Nobody here has time for metaphors unless a goat is involved.";
+    }
+
+    function useImmodium() {
+      state.buffs.immodium -= 1;
+      state.urgency = Math.max(0, state.urgency - 8);
+      if (state.urgency === 0) state.digestion = null;
+      print("Dave drinks the Potion of Immodium.\n\nFor one shining moment, the undead body remembers order.\n\nDracula denies ever using this potion. Dracula is lying.", "good");
+      locationActions();
+    }
+
+    function showHandoffTargets() {
+      clearChoices(true);
+      const loc = locations[state.location];
+      if (loc.wolves || state.location === "woods") action("Nearby wolf", () => useHandoff("wolf"), { primary: true });
+      if (state.location === "poor") action("Patient pig", () => useHandoff("pig"));
+      if (state.location === "poorer") action("Suspicious goat", () => useHandoff("goat"));
+      if (state.location === "wealthy" || state.location === "verywealthy") action("Malovar's agent", () => useHandoff("agent"), { primary: true });
+      action("Back", locationActions);
+    }
+
+    function useHandoff(target) {
+      state.buffs.handoff -= 1;
+      state.urgency = 0;
+      state.digestion = null;
+      const firstMastery = !state.handoffTargets.includes(target);
+      if (firstMastery) {
+        state.handoffTargets.push(target);
+        state.handoffMastery = Math.min(4, state.handoffMastery + 1);
+        state.skillPoints += 1;
+      }
+      if (target === "wolf" && !state.residues.includes("wolf")) state.residues.push("wolf");
+      if (target === "pig" && !state.residues.includes("pig")) state.residues.push("pig");
+      if (target === "goat" && !state.residues.includes("goat")) state.residues.push("goat");
+      if (target === "agent" && !state.evidence.includes("malovar_agent")) state.evidence.push("malovar_agent");
+      print(handoffText(target, firstMastery), "gold");
+      if (firstMastery && state.handoffMastery < 4) {
+        state.buffs.handoff += 1;
+        print("The rite leaves a foul little echo behind.\n\nThe Unholy Handoff recharges once. Dracula would call this irresponsible sorcery. Dave calls it a curriculum.", "gold");
+      }
+      if (state.handoffMastery >= 4) {
+        print("THE UNHOLY HANDOFF: MASTERY 4/4\n\nDave has practiced. This is bad news for Count Malovar and several carpets.", "gold");
+      }
+      locationActions();
+    }
+
+    function handoffText(target, firstMastery) {
+      const base = {
+        pig: "Dave redirects the emergency into a patient pig.\n\nThe pig pauses, considers mortality, and trots toward a private corner with admirable professionalism.",
+        goat: "Dave redirects the emergency into a suspicious goat.\n\nThe goat's eyes widen. Somewhere, a fence loses its innocence.",
+        wolf: "Dave redirects the emergency into a wolf.\n\nThe wolf yelps, then recognizes Dave as a fellow creature of the night and poor choices.\n\nWolf Residue acquired.",
+        agent: "Dave redirects the emergency into one of Malovar's agents.\n\nThe agent's smugness collapses into immediate logistical concern.\n\nEvidence acquired: Malovar has been documenting Dave's disasters."
+      }[target];
+      return `${base}\n\n${firstMastery ? "Unholy Handoff mastery increased." : "Useful, but repeated targets do not improve mastery."}`;
+    }
+
+    function showTravel() {
+      clearChoices(true);
+      if (state.location !== "crypt") action("Dave's Crypt", () => travel("crypt"));
+      if (state.location !== "castle") action("Dracula's Castle", () => travel("castle"));
+      if (state.location !== "starter") action("Starter Town", () => travel("starter"));
+      action("Travelling Woods", () => travel("woods"), { primary: true });
+      if (state.location === "woods") {
+        action("Straight Left: Brindle", () => travel("poor"));
+        action("Straight Right: Hollowmere", () => travel("poorer"));
+        action("Straight Straight Left: Vesper Crossing", () => travel("wealthy"));
+        action("Straight Straight Right: Blackwater Heights", () => travel("verywealthy"));
+        action("Straight Straight Straight Straight: The Kingdom", () => travel("kingdom"), { primary: state.handoffMastery >= 4 });
+      }
+      if (state.buffs.flap > 0) action(`${buffs.flap.name} (${state.buffs.flap})`, useFreeFlap, { primary: true });
+      action("Back", locationActions);
+    }
+
+    function travel(destination) {
+      if (destination === "kingdom" && state.handoffMastery < 4) {
+        print("The road to the Kingdom rejects Dave with bureaucratic force.\n\nREQUIRED: The Unholy Handoff mastery 4/4.\n\nDracula's voice echoes in memory: \"You cannot defeat Malovar with facts alone. He has survived centuries of facts.\"", "bad");
+        showTravel();
+        return;
+      }
+      if (destination === "woods" && difficulty().wolves > 1 && !hasSkill("wolf_paint") && !state.residues.includes("wolf")) {
+        state.masquerade += 1;
+        print("Wolves block the path.\n\nThey do not attack. They judge. Somehow this is worse.\n\nWolf pressure raises Masquerade. Wolf War Paint or wolf residue would help.", "bad");
+      }
+      state.location = destination;
+      if (!state.discovered.includes(destination)) state.discovered.push(destination);
+      advanceTime(1);
+      showLocation();
+    }
+
+    function useFreeFlap() {
+      state.buffs.flap -= 1;
+      clearChoices(true);
+      Object.keys(locations).filter(id => state.discovered.includes(id)).forEach(id => {
+        action(locations[id].name, () => {
+          state.location = id;
+          print("Dave uses One Free Flap.\n\nBat form usually accelerates digestion, but this voucher has been pre-approved by the Department of Nocturnal Shortcuts.", "good");
+          showLocation();
+        });
+      });
+    }
+
+    function useTavernPass() {
+      state.buffs.pass -= 1;
+      if (!state.evidence.includes("fake_stew")) state.evidence.push("fake_stew");
+      print("Dave presents the Suspicious Guest Pass at the Hollowmere tavern.\n\nThe bouncer squints.\n\n\"This says you are allowed inside despite recent... events.\"\n\nDave nods with the solemn dignity of a man who has never once deserved access.\n\nIn the back room, he finds a menu advertising VAMPIRE-SAFE STEW.\n\nIngredients: garlic, peppered eel, fermented cabbage, and plausible deniability.\n\nEvidence acquired: fake stew.", "gold");
+      locationActions();
+    }
+
+    function investigate() {
+      advanceTime(1);
+      if (state.location === "castle") {
+        print("Dracula reviews the gossip reports.\n\n\"Someone is documenting your failures too efficiently. Normally your failures require no help.\"\n\nEvidence clue: Malovar may be framing Dave.");
+      } else if (state.location === "poorer" && !state.evidence.includes("fake_stew")) {
+        state.evidence.push("fake_stew");
+        print("Dave finds a tavern menu advertising VAMPIRE-SAFE STEW.\n\nIt contains garlic, peppered eel, and legal disclaimers.\n\nEvidence acquired: fake stew.");
+      } else if (state.location === "verywealthy" && !state.evidence.includes("outhouse_key")) {
+        state.evidence.push("outhouse_key");
+        print("Dave finds a silver key labeled ROYAL EMERGENCY FACILITIES - LOCK DURING HEARINGS.\n\nEvidence acquired: outhouse key.");
+      } else if (state.location === "kingdom") {
+        showCouncil();
+      } else {
+        print("Dave investigates.\n\nHe finds footprints, gossip, and one piece of vampire graffiti:\n\nDRACULA SUCKS\n\nUnderneath: Technically accurate.");
+      }
+      locationActions();
+    }
+
+    function showCouncil() {
+      clearChoices();
+      print("The Vampire Council chamber opens.\n\nCount Malovar stands beneath crimson banners, polished, ancient, and smug enough to require its own weather system.\n\n\"Dracula's line is unfit,\" Malovar says. \"Look at Dave.\"\n\nEveryone looks at Dave.\n\nDave tries not to digest politically.");
+      if (state.handoffMastery < 4) {
+        print("REQUIRED: The Unholy Handoff mastery 4/4.\n\nDave is not ready to turn the system back on Malovar.", "bad");
+        action("Retreat with what remains of dignity", () => travel("woods"));
+        return;
+      }
+      action("Present evidence", presentEvidence, { primary: true });
+      action("Take Malovar's place", badEnding, { danger: true });
+    }
+
+    function presentEvidence() {
+      const count = state.evidence.length;
+      print(`Dave presents the evidence:\n\n${state.evidence.length ? state.evidence.map(e => "- " + evidenceName(e)).join("\n") : "- A general sense of unfairness"}\n\nCouncil credibility: ${count}/4`);
+      if (count < 2) {
+        print("Malovar laughs.\n\n\"You cannot defeat me with vibes and laundry receipts.\"\n\nDave needs more evidence.", "bad");
+        action("Retreat and investigate", () => travel("woods"), { primary: true });
+      } else {
+        action("Use The Unholy Handoff", finalHandoff, { primary: true });
+      }
+    }
+
+    function evidenceName(id) {
+      return {
+        propaganda_menu: "Propaganda-rich dinner pattern",
+        garlic_plot: "Garlic-heavy wellness trap",
+        hunter_decoy: "Hunter decoy feeding setup",
+        malovar_agent: "Malovar agent digestive incident",
+        fake_stew: "VAMPIRE-SAFE STEW menu fraud",
+        outhouse_key: "Locked royal outhouse key"
+      }[id] || id;
+    }
+
+    function finalHandoff() {
+      state.ended = true;
+      state.phase = "end";
+      clearChoices();
+      print("Dave raises one trembling hand.\n\n\"Count Malovar, I return what was never mine.\"\n\nTHE UNHOLY HANDOFF\nMASTERY 4/4\n\nFor one terrible second, the room goes silent.\n\nThen Malovar's expression changes.\n\nNot fear.\n\nWorse.\n\nRecognition.\n\nBOSS CONDITION MET: ROYAL FLUSH", "gold");
+      print("Malovar turns toward the royal emergency facilities.\n\nUnfortunately, he had personally ordered them locked to frame Dave.\n\nThe Kingdom watches.\n\nDracula stands slowly.\n\n\"Now that,\" he says, \"is politics.\"\n\nENDING: THE ROYAL FLUSH\n\nDave clears Dracula's bloodline, exposes Malovar, and becomes the first vampire in history to weaponize digestive accountability before a governing body.", "good");
+      action("Play again", resetGame, { primary: true });
+    }
+
+    function badEnding() {
+      state.ended = true;
+      state.phase = "end";
+      clearChoices();
+      print("Dave takes Malovar's place.\n\nFor reasons no historian will defend, he attempts to out-politic the vampire politician while actively digesting.\n\nIt goes poorly.\n\nThe Council is horrified. Malovar applauds. Dracula closes his eyes for a very long time.\n\nBAD ENDING: CAPE STEAMER\n\nDracula sentences Dave to steam-clean every cape in the Ancestral Wing.\n\nThere are 417 capes.\n\nSome are ceremonial. Some are damp. One appears to be judging him.", "bad");
+      action("Begin again, less politically", resetGame, { primary: true });
+    }
+
+    function learnPointMaybe() {
+      if ((state.time + state.handoffMastery + state.evidence.length) % 3 === 0) {
+        state.skillPoints += 1;
+        print("Skill point gained.\n\nDave has learned something. The lesson is horrible, but it counts.", "gold");
+      }
+      if (state.residues.includes("wolf") && !hasSkill("wolf_paint")) {
+        print("Wolf Residue discovered.\n\nA skill may now unlock Wolf War Paint. Dave did not expect vampirism to involve this much finger painting.", "gold");
+      }
+    }
+
+    function showSkills() {
+      clearChoices(true);
+      print(`Skill points: ${state.skillPoints}\n\nTiny skill tree. Dave cannot learn everything because he is busy trying not to explode.`);
+      Object.entries(skillTrees).forEach(([tree, skills]) => {
+        skills.forEach((skill, index) => {
+          const owned = hasSkill(skill.id);
+          const previousOwned = index === 0 || hasSkill(skills[index - 1].id);
+          const residueOk = skill.id !== "wolf_paint" || state.residues.includes("wolf");
+          const disabled = owned || !previousOwned || !residueOk || state.skillPoints <= 0;
+          action(`${owned ? "✓ " : ""}${skill.name} (${tree})`, () => buySkill(skill), { disabled, primary: !owned && !disabled });
+        });
+      });
+      action("Back", locationActions);
+    }
+
+    function buySkill(skill) {
+      if (state.skillPoints <= 0 || hasSkill(skill.id)) return;
+      state.skillPoints -= 1;
+      state.skills.push(skill.id);
+      print(`Skill learned: ${skill.name}\n\n${skill.desc}`, "gold");
+      showSkills();
+    }
+
+    function showStatus() {
+      const buffLines = Object.entries(state.buffs).map(([id, count]) => `- ${buffs[id].name}: ${count}`).join("\n");
+      const evidence = state.evidence.length ? state.evidence.map(evidenceName).join(", ") : "none yet";
+      const residues = state.residues.length ? state.residues.join(", ") : "none";
+      print(`Status:\nDifficulty: ${difficulty().name}\nLocation: ${locations[state.location].name}\nHunger: ${state.hunger}\nUrgency: ${state.urgency}\nMasquerade: ${state.masquerade}\nDracula disappointment: ${state.dracula}\nSkill points: ${state.skillPoints}\n\nBuffs:\n${buffLines}\n\nUnholy Handoff mastery: ${state.handoffMastery}/4\nTargets mastered: ${state.handoffTargets.join(", ") || "none"}\nResidues: ${residues}\nEvidence: ${evidence}`);
+    }
+
+    function resetGame() {
+      state = freshState();
+      localStorage.removeItem("new-vampire-state");
+      story.innerHTML = "";
+      renderIntro();
+      update();
+    }
+
+    document.querySelector("#statusButton").addEventListener("click", showStatus);
+    document.querySelector("#skillsButton").addEventListener("click", showSkills);
+    document.querySelector("#resetButton").addEventListener("click", resetGame);
+
+    if (localStorage.getItem("new-vampire-state")) {
+      print("Welcome back.\n\nDave is exactly where you left him, which is probably too far from an outhouse.");
+      locationActions();
+    } else {
+      renderIntro();
+    }
+    update();
+  </script>
+</body>
+</html>
